@@ -12,6 +12,7 @@
 [![LangGraph](https://img.shields.io/badge/LangGraph-Orchestration-orange?style=for-the-badge)](https://python.langchain.com/docs/langgraph)
 [![LangSmith](https://img.shields.io/badge/LangSmith-Observability-green?style=for-the-badge)](https://smith.langchain.com/)
 [![Kaggle](https://img.shields.io/badge/Kaggle-Notebooks-20BEFF?style=for-the-badge&logo=kaggle)](https://www.kaggle.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](./LICENSE)
 
 ---
 
@@ -50,25 +51,34 @@ project/
 
 ## 🚀 Usage
 
-This project is optimized to run in the cloud using **Kaggle Notebooks** for reproducible execution.
+### Local CLI
 
-### Steps to Run
+```bash
+# 1. Clone & install
+git clone https://github.com/marcodonatucci/ArchitecturesForCodeDevelopmentWithLLMs.git
+cd ArchitecturesForCodeDevelopmentWithLLMs
+pip install -r requirements.txt
 
-1.  **Clone the Repository**
-    Clone this repository to your local machine or download the zip.
+# 2. Set your HuggingFace token
+export HF_TOKEN="hf_..."
 
-2.  **Import to Kaggle**
-    *   Create a new Notebook on [Kaggle](https://www.kaggle.com/).
-    *   Upload the project files (specifically the `notebook/` folder contents) into the Kaggle environment.
+# 3. Run an experiment
+python main.py --architecture C1 --tasks 10          # 10 tasks, Architecture C1
+python main.py --architecture A  --prompt-repetition  # with prompt repetition
+python main.py --architecture B  --tasks 0            # all 164 tasks
+```
 
-3.  **Configure Environment**
-    *   **Enable GPU**: In the Notebook settings, verify that a GPU (e.g., T4 x2) is enabled.
-    *   **Set Secrets**: Add your API keys in the Kaggle "Secrets" menu:
-        *   `HF_TOKEN`: Your HuggingFace API key (required).
-        *   `LANGSMITH_API_KEY`: Your LangSmith key (optional, for tracing).
+Results are saved as JSON in the `outputs/` directory.
 
-4.  **Run the Notebook**
-    Select one of the notebooks below and execute the cells.
+### Kaggle Notebooks (Cloud)
+
+The project also provides pre-configured **Kaggle Notebooks** for reproducible cloud execution.
+
+1.  **Import to Kaggle** — Create a new Notebook on [Kaggle](https://www.kaggle.com/) and upload the `notebook/` folder contents.
+2.  **Configure Environment** — Enable a GPU (e.g., T4 x2) and add your API keys in the "Secrets" menu:
+    *   `HF_TOKEN`: Your HuggingFace API key (required).
+    *   `LANGSMITH_API_KEY`: Your LangSmith key (optional, for tracing).
+3.  **Run the Notebook** — Select one of the notebooks below and execute the cells.
 
 ---
 
@@ -85,6 +95,30 @@ The project includes pre-configured notebooks for each architectural experiment:
 | `ablation-no-s-model.ipynb` | **Ablation Study (C2)**: Removes Tier S to test reliability impact. |
 | `*-pr.ipynb` | **Prompt Repetition**: Variants of A, B, and C using the Prompt Repetition technique. |
 
+
+---
+
+## 📊 Key Results
+
+All experiments were evaluated on the full **HumanEval** benchmark (164 tasks).
+
+| Architecture | Description | Pass Rate | 95% CI | Avg Time/Task |
+|:---:|---|:---:|:---:|:---:|
+| **A** | Single-Agent (Qwen-7B) | 67.7% | [60.2, 74.4] | 2.98s |
+| **B** | Multi-Agent, Single-Model (Qwen-7B) | 72.6% | [65.3, 78.8] | 10.95s |
+| **C** | Adaptive Multi-Model (1.5B/7B/32B) | 62.2% | [54.6, 69.3] | 19.28s |
+| **C1** | Always-Large (32B for all tasks) | **81.7%** | [75.1, 86.9] | 14.66s |
+| **C2** | Ablation — No Tier S (7B/32B only) | 72.0% | [64.6, 78.3] | 13.32s |
+| A-PR | A + Prompt Repetition | 68.3% | [60.8, 74.9] | 3.07s |
+| B-PR | B + Prompt Repetition | 66.5% | [58.9, 73.2] | 12.23s |
+| C-PR | C + Prompt Repetition | 54.3% | [46.6, 61.7] | 20.83s |
+
+### Takeaways
+
+- **Multi-agent role separation helps** — Architecture B improved pass rate by **+4.9pp** over the single-agent baseline (A).
+- **Bigger models win** — Architecture C1 (always using the 32B model) achieved the highest pass rate at **81.7%** while also being faster than adaptive routing.
+- **Small models hurt adaptive routing** — The Qwen-1.5B tier caused cascading failures; removing it (C2) recovered **+9.8pp** over C.
+- **Prompt repetition is counterproductive in multi-turn pipelines** — While neutral for single-agent (+0.6%), it degraded multi-agent performance (up to −7.9%).
 
 ---
 
@@ -214,10 +248,16 @@ Architecture C2 is an **ablation study** that removes Tier S (1.5B model) entire
 
 ## 👥 Authors
 
-*   **Ivan Necerini** 
+*   **Ivan Necerini**
 *   **Jacopo Rialti**
 *   **Emanuele Romano**
 *   **Marco Donatucci**
 *   **Ferdinando Del Vecchio**
 
+*Politecnico di Torino — LLM for Software Engineering Course*
+
 ---
+
+## 📄 License
+
+This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
